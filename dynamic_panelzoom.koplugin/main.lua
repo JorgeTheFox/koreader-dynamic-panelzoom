@@ -781,9 +781,21 @@ function PanelZoomIntegration:onIntegratedPanelZoom(arg, ges)
     end
 
     if #self.current_panels > 0 then
-        -- Initial launch of Panel Viewer on a page
-        -- In LTR, start at index 1 (top-left). In RTL, start at index 1 (top-right).
-        self.current_panel_index = 1
+        -- Open the panel under the finger; fall back to the first panel
+        local start_index = 1
+        local pos = actual_ges and actual_ges.pos and self.ui.view:screenToPageTransform(actual_ges.pos)
+        local dim = pos and self.ui.document:getNativePageDimensions(pos.page)
+        if dim then
+            local nx, ny = pos.x / dim.w, pos.y / dim.h
+            for i, panel in ipairs(self.current_panels) do
+                if nx >= panel.x and nx <= panel.x + panel.w
+                        and ny >= panel.y and ny <= panel.y + panel.h then
+                    start_index = i
+                    break
+                end
+            end
+        end
+        self.current_panel_index = start_index
         return self:displayCurrentPanel()
     end
 
